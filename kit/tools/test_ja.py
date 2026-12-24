@@ -33,6 +33,9 @@ for key, text in rows:
 
 spec = json.loads((SOURCE / 'app.json').read_text(encoding='utf-8'))
 assert spec['language'] == 'ja'
+listing = spec['texts']['ja']
+assert listing['title'] == words[spec['title']] == 'DPF 状態'
+assert '参考値' in listing['description'] and '読み取り専用' in listing['description']
 labels = {spec['title'], spec['description']}
 for screen in spec['screens']:
     labels.add(screen['title'])
@@ -153,10 +156,15 @@ with tempfile.TemporaryDirectory(prefix='dpf-ja-build-') as tmp:
                 assert locale['hmiStrings']['zh-CN'] == load_locale('zh-CN')
                 assert locale['hmiLanguages']['CHINESISCH_SIMPLE'] == 'zh-CN'
                 assert 'package/javascript/kit/fonts/OFL-NotoSansJP.txt' not in pkg.getnames()
+                assert 'package/javascript/kit/fonts/OFL-NotoSansSC.txt' in pkg.getnames()
+                assert not {'package/LICENSE', 'package/NOTICE.zh-CN.md'} & set(pkg.getnames())
                 continue
             assert locale['strings'] == words and locale['credit'] == ''
             assert content('javascript/kit/fonts/cjk.json') == atlas_file.read_bytes()
             assert content('javascript/kit/fonts/OFL-NotoSansJP.txt') == (FONTS / 'OFL-NotoSansJP.txt').read_bytes()
+            assert 'package/javascript/kit/fonts/OFL-NotoSansSC.txt' not in pkg.getnames()
+            for name in ('LICENSE', 'NOTICE.zh-CN.md'):
+                assert content(name) == (ROOT / name).read_bytes()
             total = 0
             for member in pkg.getnames():
                 if member.startswith('package/javascript/kit/fonts/') and member.endswith('.json'):

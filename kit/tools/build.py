@@ -763,6 +763,15 @@ def build(app_id, language=None, preview_only=False):
         fonts = os.path.join(src, 'javascript', 'kit', 'fonts')
         shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'cjk-ja.json'), os.path.join(fonts, 'cjk.json'))
         shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'OFL-NotoSansJP.txt'), fonts)
+        if app_language(spec) == 'ja':
+            # Include the upstream notices when the Store provides them. The JP atlas replaces SC.
+            for name in ('LICENSE', 'NOTICE.zh-CN.md'):
+                notice = os.path.join(ROOT, name)
+                if os.path.isfile(notice):
+                    shutil.copy(notice, src)
+            sc_license = os.path.join(fonts, 'OFL-NotoSansSC.txt')
+            if os.path.isfile(sc_license):
+                os.remove(sc_license)
     if language == 'zh-CN':
         # Diagnostic glyphs are Chinese-only; keep the English runtime atlas intact.
         if app_id == 'dtc_scanner':

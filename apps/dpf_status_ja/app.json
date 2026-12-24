@@ -2,6 +2,12 @@
   "id": "dpf_status_ja",
   "title": "DPF Status",
   "description": "Read-only particulate filter data from the engine control unit",
+  "texts": {
+    "ja": {
+      "title": "DPF 状態",
+      "description": "エンジン制御ユニットから読み取った粒子状物質フィルターのすす堆積量や温度などを、参考値として表示します（読み取り専用）。"
+    }
+  },
   "version": "0.1.0",
   "vendor": "custom",
   "loggingId": "OAJ2",

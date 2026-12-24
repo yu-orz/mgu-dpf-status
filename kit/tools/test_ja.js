@@ -1,7 +1,16 @@
 'use strict';
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
-const kit = path.resolve(process.argv[2] || 'dist/dpf_status_ja', 'source/javascript/kit');
+const source = path.resolve(process.argv[2] || 'dist/dpf_status_ja', 'source');
+const kit = path.join(source, 'javascript/kit');
+const listing = require('../../apps/dpf_status_ja/app.json').texts.ja;
+assert.strictEqual(listing.title, 'DPF 状態');
+assert(/参考値/.test(listing.description) && /読み取り専用/.test(listing.description));
+for (const file of ['LICENSE', 'NOTICE.zh-CN.md', 'javascript/kit/fonts/OFL-NotoSansJP.txt']) {
+    assert(fs.statSync(path.join(source, file)).isFile(), file);
+}
+assert(!fs.existsSync(path.join(kit, 'fonts/OFL-NotoSansSC.txt')));
 const { t, getLanguage, followsHmi, setHmiLanguage, plural } = require(path.join(kit, 'i18n'));
 const { Canvas } = require(path.join(kit, 'canvas'));
 const fonts = require(path.join(kit, 'fonts'));
