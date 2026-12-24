@@ -14,10 +14,12 @@ on:
       - 'kit/tools/build.py'
       - 'kit/tools/pack_data.py'
       - 'kit/tools/localize.py'
+      - 'kit/tools/make_kit.py'
       - 'kit/tools/import_diagnostic_ru.py'
       - 'kit/tools/build_diagnostic_ru.py'
       - 'kit/tools/build_diagnostic_zh.py'
       - 'kit/tools/bake_cjk.py'
+      - 'kit/tools/bake_japanese.py'
       - 'kit/tools/locale-revisions.json'
       - '.github/workflows/app-tests.yml'
   push:
@@ -31,10 +33,12 @@ on:
       - 'kit/tools/build.py'
       - 'kit/tools/pack_data.py'
       - 'kit/tools/localize.py'
+      - 'kit/tools/make_kit.py'
       - 'kit/tools/import_diagnostic_ru.py'
       - 'kit/tools/build_diagnostic_ru.py'
       - 'kit/tools/build_diagnostic_zh.py'
       - 'kit/tools/bake_cjk.py'
+      - 'kit/tools/bake_japanese.py'
       - 'kit/tools/locale-revisions.json'
       - '.github/workflows/app-tests.yml'
 
@@ -73,6 +77,8 @@ jobs:
       - run: node kit/tools/test_results_qr.js
       - run: node kit/tools/test_service.js
       - run: node kit/tools/test_service_engine.js
+      - run: node kit/tools/test_dpf_status.js
+      - run: python3 kit/tools/test_ja.py
       - run: node kit/tools/test_service_more.js
       - run: node kit/tools/test_car_vitals.js
       - run: node kit/tools/test_car_vitals_tpms.js

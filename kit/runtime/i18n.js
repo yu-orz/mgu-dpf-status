@@ -34,6 +34,7 @@ const PLURAL_RULES = {
     'zh-CN': () => 0,
     'zh-TW': () => 0,
     ko: () => 0,
+    ja: () => 0,
     es: (n) => (n === 1 ? 0 : 1),
 };
 function plural(n, one, other, lang) {

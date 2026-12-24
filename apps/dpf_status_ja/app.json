@@ -1,0 +1,31 @@
+{
+  "id": "dpf_status_ja",
+  "title": "DPF Status",
+  "description": "Read-only particulate filter data from the engine control unit",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "OAJ2",
+  "iconGlyph": "DPF",
+  "language": "ja",
+  "mguHmi": ["ID7", "ID8"],
+  "requires": { "idrive7-renderd": "2.1.15" },
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car locked and left: no more reads, it can sleep",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    }
+  },
+  "screens": [
+    {"name": "MAIN", "kind": "canvas", "title": "DPF Status", "buttons": [["BTN_SETTINGS", "Settings"]]}
+  ],
+  "settings": [
+    {"key": "refreshS", "label": "Refresh interval", "type": "number", "unit": "s", "default": 5, "steps": [2, 5, 10, 30, 60]},
+    {"key": "regenTemp", "label": "Regeneration threshold", "type": "number", "unit": "°C", "default": 500, "steps": [400, 450, 500, 550, 600]}
+  ]
+}

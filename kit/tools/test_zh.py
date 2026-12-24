@@ -5,7 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 import build
-from localize import unicode_resources, localize_spec, languages, load_locale, zh_credit, credit as translation_credit, credit_name
+from localize import app_language, unicode_resources, localize_spec, languages, load_locale, zh_credit, credit as translation_credit, credit_name
 
 root = Path(__file__).resolve().parent.parent.parent
 fonts = root / 'kit/runtime/fonts'
@@ -50,14 +50,14 @@ for manifest in sorted((root / 'apps').glob('*/app.json')):
         spec = localize_spec(original, language)
         assert not any(s['key'] == 'language' for s in spec['settings']), (manifest, language)
         if language == 'en':
-            assert spec == original, 'English must remain the unmodified default package'
+            assert dict(spec, version=original['version']) == original, 'English strings must remain unchanged'
         for key in ('id', 'signals', 'config', 'assets'):
             assert original.get(key) == spec.get(key), (manifest, key)
         assert len(original['settings']) == len(spec['settings'])
         for a, b in zip(original['settings'], spec['settings']):
             assert a['key'] == b['key'] and a['default'] == b['default']
             assert [o[0] for o in a.get('options', [])] == [o[0] for o in b.get('options', [])]
-        suffix = '' if language == 'en' else '-' + language.lower().replace('-', '.') + '.' + str(revisions[language])
+        suffix = '' if language == app_language(original) else '-' + language.lower().replace('-', '.') + '.' + str(revisions[language])
         assert spec['version'] == original['version'] + suffix, (manifest, language, spec['version'])
         _, ui, strings, _ = build.build_ui(copy.deepcopy(spec), language)
         unicode_resources(ui, strings, language)

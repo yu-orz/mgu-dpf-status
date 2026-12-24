@@ -126,6 +126,8 @@ class Diag extends EventEmitter {
         const retryBaseMs = opts && opts.retryBaseMs || this.busyMs;
         if (!this.quiet) this.log.info('UDS -> ' + hex(target) + ': ' + hex(sid) + ' ' + d.map((x) => hex(x)).join(' '));
         for (let attempt = 0; ; attempt++) {
+            // Screen-scoped reads can be cancelled even while waiting to retry a busy transport.
+            if (opts && opts.canSend && !opts.canSend()) return null;
             const r = await this.signals.call(this.p, 'sendTasuRequest', {
                 sourceAddress: TESTER, targetAddress: target, serviceID: sid, subroutineID: 0,
                 udsDataLength: d.length, udsData: Buffer.from(d), deadlockTime: 0,
@@ -209,7 +211,13 @@ class Diag extends EventEmitter {
             this.on('frame', onFrame);
             if (opts && opts.hardTimeoutMs) hardTimer = setTimeout(() => finish(null), opts.hardTimeoutMs);
         });
-        try { this._check(await this.send(target, sid, data, opts)); } catch (e) { finish(null); throw e; }
+        // A reply or a hard deadline also ends retries for a cancellable request.
+        const sendOpts = opts && opts.canSend
+            ? Object.assign({}, opts, { canSend: () => !done && opts.canSend() }) : opts;
+        try {
+            const verdict = await this.send(target, sid, data, sendOpts);
+            if (verdict === null) finish(null); else this._check(verdict);
+        } catch (e) { finish(null); throw e; }
         if (!done && !t) t = setTimeout(() => finish(null), timeoutMs || 4000); // from when the transport took it
         return got;
     }

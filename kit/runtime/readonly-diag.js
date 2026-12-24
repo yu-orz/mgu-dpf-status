@@ -77,6 +77,7 @@ class ReadOnlyDiag {
         this.next = 0;                // the earliest time the next request may go
         this.via = null;              // another way to the units (see the top)
         this.gen = 0;                 // cancel() counts it up: older queued requests are dropped
+        this.canRead = opts && opts.canRead;    // optional screen gate, checked again before a TASU retry
     }
 
     async init() { await LINKS.get(this).init(); return this; }
@@ -101,7 +102,10 @@ class ReadOnlyDiag {
         const d = Array.isArray(data) ? data.slice() : data;          // checked = sent: no change after the check
         try { check(target, sid, d, false); } catch (e) { return this.blocked(e); }
         if (this.silent(target)) return Promise.resolve(null);
+        const gen = this.gen;
+        const opts = this.canRead ? { canSend: () => gen === this.gen && this.canRead(), hardTimeoutMs: timeoutMs || 1500 } : undefined;
         return this.queue(async () => {
+            if (opts && !opts.canSend()) return undefined;
             this.stats.sent++;
             const t0 = Date.now();
             let uds;
@@ -109,7 +113,7 @@ class ReadOnlyDiag {
                 uds = await this.via(target, [sid].concat(d), timeoutMs || 1500);
                 if (uds && accept && !accept(uds)) uds = undefined;
             }
-            if (uds === undefined) uds = await LINKS.get(this).physical(target, sid, d, timeoutMs || 1500, accept);
+            if (uds === undefined) uds = await LINKS.get(this).physical(target, sid, d, timeoutMs || 1500, accept, opts);
             if (uds) { this.stats.ms += Date.now() - t0; this.stats.timed++; }
             if (!uds) {
                 this.stats.missed++;

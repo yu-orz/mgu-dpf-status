@@ -12,7 +12,8 @@ delete require.cache[file];
 require.cache[loc] = { id: loc, filename: loc, loaded: true, exports: { language: 'en', strings: {}, hmiStrings, hmiLanguages } };
 const I = require(file);
 const LINES = [' °C', '21 Dec, 14:28', 'last 5 min  ·  min 85  ·  max 109', 'This trip  ·  since 15:52', 'standing 0.01 l  ·  top speed 90 km/h', 'some words nobody translated'];
-assert.ok(tags.length >= 5 && tags.every((t) => hmiStrings[t] && Object.keys(hmiStrings[t]).length > 500), 'the catalogs: ' + tags);
+// Japanese covers the DPF app and its shared UI only, not the full upstream app collection.
+assert.ok(tags.length >= 5 && tags.every((t) => hmiStrings[t] && Object.keys(hmiStrings[t]).length > (t === 'ja' ? 0 : 500)), 'the catalogs: ' + tags);
 LINES.forEach((l) => assert.strictEqual(I.t(l), l, 'English: as written'));
 tags.concat(tags.slice().reverse()).forEach((tag) => {
     I.setHmiLanguage(tag);

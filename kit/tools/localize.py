@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LOCALES = ROOT / 'kit/runtime/locales'
+DEFAULT_LANGUAGE = 'en'
 
 
 def normalize_language(language):
@@ -55,17 +56,25 @@ def text(value, words):
     return words.get(s, s).replace(' (default)', ' ' + words.get('(default)', '(default)'))
 
 
-def package_version(version, language):
+def app_language(spec):
+    """An app's build default travels with its manifest, including when the Store changes its id."""
+    return normalize_language(spec.get('language', DEFAULT_LANGUAGE))
+
+
+def package_version(version, language, default=DEFAULT_LANGUAGE):
     revisions = json.loads((Path(__file__).parent / 'locale-revisions.json').read_text(encoding='utf-8'))
-    return version if language == 'en' else version + '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1))
+    return version if language == default else version + '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1))
 
 
-def localize_spec(spec, language):
-    language = normalize_language(language)
+def localize_spec(spec, language=None):
+    default = app_language(spec)
+    language = default if language is None else normalize_language(language)
     words = load_locale(language)
     s = copy.deepcopy(spec)
-    s['version'] = package_version(s['version'], language)
+    s['version'] = package_version(s['version'], language, default)
     s['title'] = text(s['title'], words)
+    if language == 'ja' and 'description' in s:
+        s['description'] = text(s['description'], words)
     if language == 'zh-CN' and isinstance(s.get('startWidget'), dict) and 'name' in s['startWidget']:
         s['startWidget']['name'] = text(s['startWidget']['name'], words)
     for screen in s.get('screens', []):
@@ -83,7 +92,7 @@ def localize_spec(spec, language):
     return s
 
 
-def unicode_resources(ui, strings, language='en', prefix='SID_CN_STATIC_'):
+def unicode_resources(ui, strings, language=DEFAULT_LANGUAGE, prefix='SID_CN_STATIC_'):
     """Localize static resources; give initial Text cells stable Unicode StringIds (prefix + a number)."""
     words = load_locale(language)
     counter = [0]

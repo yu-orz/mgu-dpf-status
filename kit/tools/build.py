@@ -17,7 +17,7 @@ import gzip, json, os, re, shutil, sys, tarfile, tempfile, uuid
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pack_data  # noqa: E402
-from localize import unicode_resources, localize_spec, load_locale, languages, credit, credit_name, normalize_language, discover_hmi_locales, text as localize_text
+from localize import app_language, unicode_resources, localize_spec, load_locale, languages, credit, credit_name, normalize_language, discover_hmi_locales, text as localize_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -608,13 +608,13 @@ def check_catalog_glyphs(font_dir, catalogs):
             raise ValueError(f'{language} catalog needs glyphs missing from the packaged atlases: {glyphs}')
 
 
-def build(app_id, language='en', preview_only=False):
-    language = normalize_language(language)
+def build(app_id, language=None, preview_only=False):
     if not preview_only and not all(os.path.isfile(os.path.join(SDK, name)) for name in ('index.js', 'package.json')):
         raise SystemExit('BMW oap-sdk is missing. Extract it from your own head unit with kit/tools/extract_sdk.js, '
                          'or use --preview-only for an offline preview (no installable package).')
     adir = os.path.join(APPS, app_id)
     spec = json.load(open(os.path.join(adir, 'app.json'), encoding='utf-8'))
+    language = app_language(spec) if language is None else normalize_language(language)
     spec = localize_spec(spec, language)
     hmi_locales = discover_hmi_locales() if language == 'en' else {}
     spec.setdefault('id', app_id)
@@ -733,6 +733,11 @@ def build(app_id, language='en', preview_only=False):
             p = os.path.join(src, 'javascript', 'kit', 'locales', name)
             if os.path.exists(p):
                 os.remove(p)
+    if language != 'ja':
+        for name in ('ja.json', 'ja.tsv'):
+            p = os.path.join(src, 'javascript', 'kit', 'locales', name)
+            if os.path.exists(p):
+                os.remove(p)
     if language == 'ru':
         shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'cyrillic-ru.json'),
                     os.path.join(src, 'javascript', 'kit', 'fonts', 'cyrillic.json'))
@@ -754,6 +759,10 @@ def build(app_id, language='en', preview_only=False):
         # Keep the cjk family so the runtime splits this tall atlas into GPU pieces.
         for name, target in (('cjk-zh-TW.json', 'cjk.json'), ('OFL-NotoSansTC.txt', 'OFL-NotoSansTC.txt')):
             shutil.copy(os.path.join(KIT, 'localization', 'fonts', name), os.path.join(fonts, target))
+    if language == 'ja':
+        fonts = os.path.join(src, 'javascript', 'kit', 'fonts')
+        shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'cjk-ja.json'), os.path.join(fonts, 'cjk.json'))
+        shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'OFL-NotoSansJP.txt'), fonts)
     if language == 'zh-CN':
         # Diagnostic glyphs are Chinese-only; keep the English runtime atlas intact.
         if app_id == 'dtc_scanner':
@@ -773,6 +782,8 @@ def build(app_id, language='en', preview_only=False):
     rt_spec['stateIds'] = state_ids
     json.dump(rt_spec, open(os.path.join(src, 'javascript', 'kit', 'app-spec.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     locale = {'language': language, 'strings': load_locale(language)}
+    if language == 'ja':
+        check_catalog_glyphs(fonts, {language: locale['strings']})
     if hmi_locales:
         locale['hmiStrings'] = dict(en=locale['strings'])
         locale['hmiStrings'].update({tag: load_locale(tag) for tag in hmi_locales})
@@ -795,7 +806,7 @@ def build(app_id, language='en', preview_only=False):
         'schemaVersion': '1.3.0',
         'application': {
             'uuid': u(app_id, 'app'), 'type': 'OnlineApp', 'name': app_id, 'vendor': spec.get('vendor', 'custom'),
-            'version': ver, 'defaultLanguage': 'en_GB',
+            'version': ver, 'defaultLanguage': 'ja_JP' if language == 'ja' else 'en_GB',
             'stringBundleUuid': u(app_id, 'strings'), 'resourceBundleUuid': u(app_id, 'resources'),
             'entryPoints': [{
                 'name': app_id.upper() + '_ENTRY', 'uuid': u(app_id, 'entry'), 'textId': sid(app_id, 'TITLE'),
@@ -884,8 +895,8 @@ def gz_header_free(path):
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--language', type=normalize_language, choices=languages(), default='en',
-                        help='UI language; Korean also accepts ko-KR, ko-kr and ko_KR, Spanish es-ES and es_ES')
+    parser.add_argument('--language', type=normalize_language, choices=languages(),
+                        help='UI language override (default: app.json language, or en); Korean also accepts ko-KR, ko-kr and ko_KR, Spanish es-ES and es_ES')
     parser.add_argument('--preview-only', action='store_true', help='stage an offline preview without BMW SDK or installable archives')
     parser.add_argument('apps', nargs='*')
     args = parser.parse_args()

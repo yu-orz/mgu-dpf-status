@@ -156,14 +156,14 @@ def md5(p):
 
 def main():
     import argparse
-    from localize import languages, package_version, normalize_language
+    from localize import app_language, languages, package_version, normalize_language
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--language', type=normalize_language, choices=languages(), default='en',
-                        help='UI language; Korean also accepts ko-KR, ko-kr and ko_KR, Spanish es-ES and es_ES')
+    parser.add_argument('--language', type=normalize_language, choices=languages(),
+                        help='UI language override (default: each app.json language, or en); Korean also accepts ko-KR, ko-kr and ko_KR, Spanish es-ES and es_ES')
     parser.add_argument('apps', nargs='*')
     args = parser.parse_args()
-    # English (the default) keeps the usual dist/mgu-custom-apps(.tar.gz); other languages get a suffix
-    name = 'mgu-custom-apps' + ('' if args.language == 'en' else '-' + args.language)
+    # Default builds (possibly mixed) and explicit English keep the usual kit name.
+    name = 'mgu-custom-apps' + ('-' + args.language if args.language not in (None, 'en') else '')
     OUT = os.path.join(DIST, name)
     archive = os.path.join(DIST, name + '.tar.gz')
     apps = args.apps or sorted(d for d in os.listdir(os.path.join(ROOT, 'apps'))
@@ -173,12 +173,13 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, 'apps'))
     for app in apps:
-        r = subprocess.run([sys.executable, os.path.join(ROOT, 'kit', 'tools', 'build.py'), '--language', args.language, app], cwd=ROOT)
-        if r.returncode: sys.exit('build of %s failed' % app)
         spec = json.load(open(os.path.join(ROOT, 'apps', app, 'app.json'), encoding='utf-8'))
         app_id = spec.get('id', app)
-        ver = spec['version']
-        ver = package_version(ver, args.language)
+        default = app_language(spec)
+        language = args.language or default
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'kit', 'tools', 'build.py'), '--language', language, app], cwd=ROOT)
+        if r.returncode: sys.exit('build of %s failed' % app)
+        ver = package_version(spec['version'], language, default)
         shutil.copyfile(os.path.join(DIST, '%s@%s.mgu' % (app_id, ver)), os.path.join(OUT, 'apps', '%s@%s.mgu' % (app_id, ver)))
     for src, dst in CAR_FILES:
         data = open(os.path.join(DEPLOY, src), 'rb').read().replace(b'\r\n', b'\n')
