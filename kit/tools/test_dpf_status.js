@@ -68,7 +68,7 @@ function screen() {
         settings: { get: (k) => settings[k] },
         signals: {},
         ui: {
-            onClick() {}, isVisible: name => name === 'MAIN' ? visible : menu, hasFocus: () => focused, image: (n) => assert.strictEqual(n, 'MAIN_GFX'),
+            onClick() {}, isVisible: name => name === 'MAIN' ? visible : name === menu, hasFocus: () => focused, image: (n) => assert.strictEqual(n, 'MAIN_GFX'),
             onVisible: (fn) => vis.push(fn), onFocus: (fn) => focus.push(fn),
         },
         onPanic: (fn) => panic.push(fn),
@@ -83,7 +83,7 @@ function screen() {
     });
     return {
         frame() { render(); return texts; }, display, settings,
-        menu() { menu = true; vis.forEach(fn => fn('LOG', true)); },
+        menu(name) { menu = name; vis.forEach(fn => fn(name, true)); },
         show(v) { visible = v; vis.forEach((fn) => fn('MAIN', v)); },
         focus(v) { focused = v; focus.forEach((fn) => fn('MAIN', v)); },
         stop(v) { panic.forEach((fn) => fn(v)); },
@@ -184,7 +184,8 @@ async function checks() {
     fixture(diesel); park = true;
     await expect(screen(), 'Reads paused');
     assert.deepStrictEqual(sent, [], 'sleep guard blocked the first request');
-    for (const stop of [(s) => { s.show(false); s.show(true); }, (s) => s.focus(false), (s) => s.menu(),
+    for (const stop of [(s) => { s.show(false); s.show(true); }, (s) => s.focus(false),
+        (s) => s.menu('SETTINGS'), (s) => s.menu('LOG'), (s) => s.menu('EDITOR'),
         (s) => { s.display.sheet = {}; }, (s) => s.stop(true), () => { park = true; }]) {
         fixture(diesel);
         let release;

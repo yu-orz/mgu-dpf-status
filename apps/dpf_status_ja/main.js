@@ -139,12 +139,12 @@ mgu.run({
         const refresh = () => opt(ctx, 'refreshS', [2, 5, 10, 30, 60], 5) * 1000;
         const threshold = () => opt(ctx, 'regenTemp', [400, 450, 500, 550, 600], 500);
         let stopped = false, generation = 0, pollGeneration = 0, attempted = null, link = null, reader = null;
-        const shown = () => ui.isVisible('MAIN') && !ui.isVisible('LOG') && !ui.isVisible('EDITOR')
+        const shown = () => ui.isVisible('MAIN') && !ui.isVisible('SETTINGS') && !ui.isVisible('LOG') && !ui.isVisible('EDITOR')
             && (!ui.hasFocus || ui.hasFocus('MAIN')) && !(ctx.display && ctx.display.sheet);
         const active = () => shown() && !stopped && !(link && link.parked);
         const cancel = () => { generation++; s.trend = null; if (link) link.cancel(); };
         ui.onVisible((name, yes) => {
-            if ((name === 'MAIN' && !yes) || (yes && (name === 'LOG' || name === 'EDITOR'))) cancel();
+            if ((name === 'MAIN' && !yes) || (yes && (name === 'SETTINGS' || name === 'LOG' || name === 'EDITOR'))) cancel();
         });
         if (ui.onFocus) ui.onFocus((name, yes) => { if (name === 'MAIN' && !yes) cancel(); });
         if (ctx.onPanic) ctx.onPanic((on) => { stopped = on; if (on) cancel(); });

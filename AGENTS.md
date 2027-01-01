@@ -1,6 +1,6 @@
 # DPF 状態の引き継ぎ
 
-`dpf_status_ja` 0.1.0（`OAJ2`）は iDrive 7 / 8 のアプリ実行環境（Node.js 8）向け。既知の ECU だけを対象に、メイン画面が前面にある間だけ読み取る。書き込みや再生操作を足さない。欠測や範囲外は `—`、ディーゼルの再生表示は温度による推定にとどめる。
+`dpf_status_ja` 0.2.1（`OAJ2`）は iDrive 7 / 8 のアプリ実行環境（Node.js 8）向け。既知の ECU だけを対象に、メイン画面が前面にある間だけ読み取る。書き込みや再生操作を足さない。欠測や範囲外は `—`、ディーゼルの再生表示は温度による推定にとどめる。
 
 - `apps/dpf_status_ja/`: 画面・読み取り制御、ECU の対応表、`app.json`。日本語の既定値は `language: "ja"` に置く。
 - `kit/runtime/readonly-diag.js`: 読み取り制限。`kit/runtime/diag.js`: 共通の通信処理。DPF の画面条件を Service / Live Data の通常経路に持ち込まない。

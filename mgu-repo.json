@@ -3,6 +3,7 @@
   "components": [
     {
       "id": "dpf_status_ja",
+      "version": "0.2.1",
       "kind": "app",
       "path": "apps/dpf_status_ja",
       "build": {

@@ -109,6 +109,7 @@ function safeFrame(cv, t, title) { G.frame(cv, t, [title || 'Safe mode'], 0, [{ 
 /* ---------------- Settings history ---------------- */
 function valueText(settings, key, v) {
     const s = settings.item && settings.item(key);
+    if (s && s.sensitive) return '—';
     if (v === undefined) return '(none)';
     if (!s) return String(v);
     if (s.type === 'choice') { const op = (s.options || []).find((x) => x[0] === v); return op ? op[1] : String(v); }

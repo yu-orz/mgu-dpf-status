@@ -33,6 +33,8 @@ for key, text in rows:
 
 spec = json.loads((SOURCE / 'app.json').read_text(encoding='utf-8'))
 assert spec['language'] == 'ja'
+component, = json.loads((ROOT / 'mgu-repo.json').read_text(encoding='utf-8'))['components']
+assert component['id'] == spec['id'] and component['version'] == spec['version']
 listing = spec['texts']['ja']
 assert listing['title'] == words[spec['title']] == 'DPF 状態'
 assert '参考値' in listing['description'] and '読み取り専用' in listing['description']
@@ -99,6 +101,7 @@ labels.update(app_labels(source))
 debug = (SOURCE / 'debug.js').read_text(encoding='utf-8')
 labels.update(app_labels(debug))
 labels.update(re.findall(r"result\('([^']+)'\)", debug))
+labels.update(re.findall(r"const (?:failed|expired) = '([^']+)'", debug))
 assert labels <= words.keys(), labels - words.keys()
 
 atlas_file = FONTS / 'cjk-ja.json'
@@ -130,7 +133,7 @@ with tempfile.TemporaryDirectory(prefix='dpf-ja-build-') as tmp:
     build.build(APP)
     build.build(renamed)
     build.build(APP, 'en')
-    for app, tag, version in ((APP, 'ja', '0.2.0'), (renamed, 'ja', '0.2.0'), (APP, 'en', '0.2.0-en.1')):
+    for app, tag, version in ((APP, 'ja', '0.2.1'), (renamed, 'ja', '0.2.1'), (APP, 'en', '0.2.1-en.1')):
         with tarfile.open(Path(build.DIST) / f'{app}@{version}.tgz') as pkg:
             def content(member):
                 with pkg.extractfile('package/' + member) as file:
@@ -156,7 +159,7 @@ with tempfile.TemporaryDirectory(prefix='dpf-ja-build-') as tmp:
                 settings = '設定' if tag == 'ja' else '设置' if locale_id in ('zh_CN', 'zh_yue_Hans_CN') else 'Settings'
                 assert tbl[build.sid(app, 'BTN_SETTINGS')] == settings
                 if tag == 'ja':
-                    assert {'更新間隔', '再生推定のしきい値', '5 秒', '500 °C', '日本語訳：yu-orz'} <= set(tbl.values())
+                    assert {'サーバーとペアリング', '更新間隔', '再生推定のしきい値', '5 秒', '500 °C', '日本語訳：yu-orz'} <= set(tbl.values())
             if tag != 'ja':
                 assert locale['hmiStrings']['zh-CN'] == load_locale('zh-CN')
                 assert locale['hmiLanguages']['CHINESISCH_SIMPLE'] == 'zh-CN'

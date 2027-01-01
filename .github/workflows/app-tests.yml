@@ -78,6 +78,7 @@ jobs:
       - run: node kit/tools/test_service.js
       - run: node kit/tools/test_service_engine.js
       - run: node kit/tools/test_dpf_status.js
+      - run: node kit/tools/test_dpf_debug.js
       - run: python3 kit/tools/test_ja.py
       - run: node kit/tools/test_service_more.js
       - run: node kit/tools/test_car_vitals.js

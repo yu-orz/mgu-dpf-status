@@ -151,8 +151,15 @@
   "Invalid HTTPS URL": "送信先が無効です（HTTPS のみ）",
   "No samples": "今回の読み取り記録がありません",
   "Save failed": "ログの保存に失敗しました",
-  "Saved to data/dpf-debug.json. Set a destination to send.": "data/dpf-debug.json に保存済み。送信先 URL を設定してください",
+  "Saved to data/dpf-debug.json. Pair with server or edit the URL (parked only).": "data/dpf-debug.json に保存済み。「サーバーとペアリング」または URL の手入力で設定してください（停車中のみ）",
   "Sending…": "送信中…",
   "Sent": "送信完了",
-  "Send failed. Log saved.": "送信失敗。保存済みのログは再送できます"
+  "Send failed. Log saved.": "送信失敗。保存済みのログは再送できます",
+  "Pair with server": "サーバーとペアリング",
+  "Configured (%s)": "設定済み（%s）",
+  "Starting pairing…": "ペアリング開始中…",
+  "Open %s/pair on your phone and enter code %s": "スマホで %s/pair を開き、コード %s を入力してください",
+  "Pairing complete": "ペアリング完了",
+  "Pairing failed. Please try again (parked only).": "ペアリング失敗。もう一度お試しください（停車中のみ）",
+  "Pairing expired or failed. Please try again (parked only).": "ペアリング期限切れ／失敗。もう一度お試しください（停車中のみ）"
 }
