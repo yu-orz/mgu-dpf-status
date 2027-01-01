@@ -39,7 +39,8 @@ assert '参考値' in listing['description'] and '読み取り専用' in listing
 labels = {spec['title'], spec['description']}
 for screen in spec['screens']:
     labels.add(screen['title'])
-    labels.update(label for _, label in screen['buttons'])
+    labels.update(label for _, label in screen.get('buttons', []))
+    labels.update(label for _, _, label in screen.get('items', []) if label != 'https://' and not label.isdigit())
 for setting in spec['settings']:
     labels.add(setting['label'])
     labels.update(build.setting_options(setting)[1])
@@ -95,6 +96,9 @@ assert app_labels("""
     template("value: %s", n);
 """) == {'panel', 'short', 'long', 'tile', 'unit', 'a', 'b', 'value: %s'}
 labels.update(app_labels(source))
+debug = (SOURCE / 'debug.js').read_text(encoding='utf-8')
+labels.update(app_labels(debug))
+labels.update(re.findall(r"result\('([^']+)'\)", debug))
 assert labels <= words.keys(), labels - words.keys()
 
 atlas_file = FONTS / 'cjk-ja.json'
@@ -126,7 +130,7 @@ with tempfile.TemporaryDirectory(prefix='dpf-ja-build-') as tmp:
     build.build(APP)
     build.build(renamed)
     build.build(APP, 'en')
-    for app, tag, version in ((APP, 'ja', '0.1.0'), (renamed, 'ja', '0.1.0'), (APP, 'en', '0.1.0-en.1')):
+    for app, tag, version in ((APP, 'ja', '0.2.0'), (renamed, 'ja', '0.2.0'), (APP, 'en', '0.2.0-en.1')):
         with tarfile.open(Path(build.DIST) / f'{app}@{version}.tgz') as pkg:
             def content(member):
                 with pkg.extractfile('package/' + member) as file:
@@ -140,6 +144,7 @@ with tempfile.TemporaryDirectory(prefix='dpf-ja-build-') as tmp:
             assert ('hmiStrings' in locale) == (tag == 'en')
             assert (context in manifest['proxies']) == (tag == 'en')
             assert rt('app-spec.json')['version'] == version
+            assert content('javascript/debug.js') == (SOURCE / 'debug.js').read_bytes()
             assert content('javascript/sgbd.js') == (SOURCE / 'sgbd.js').read_bytes()
             assert content(f'rhmiData/variantGroups/Common/images/{app}_icon.png') == (SOURCE / 'icon.png').read_bytes()
             assert json.loads(content('package.json'))['license'] == 'UNLICENSED'  # same kit manifest as Service

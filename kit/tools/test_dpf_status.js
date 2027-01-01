@@ -59,6 +59,7 @@ Module._load = function (req, parent, isMain) {
 function screen() {
     const vis = [], focus = [], panic = [], settings = {};
     const display = { sheet: null };
+    let menu = false;
     SPEC.settings.forEach((s) => { settings[s.key] = s.default; });
     let texts = [], render, visible = true, focused = true;
     app.start({
@@ -67,7 +68,7 @@ function screen() {
         settings: { get: (k) => settings[k] },
         signals: {},
         ui: {
-            isVisible: () => visible, hasFocus: () => focused, image: (n) => assert.strictEqual(n, 'MAIN_GFX'),
+            onClick() {}, isVisible: name => name === 'MAIN' ? visible : menu, hasFocus: () => focused, image: (n) => assert.strictEqual(n, 'MAIN_GFX'),
             onVisible: (fn) => vis.push(fn), onFocus: (fn) => focus.push(fn),
         },
         onPanic: (fn) => panic.push(fn),
@@ -82,6 +83,7 @@ function screen() {
     });
     return {
         frame() { render(); return texts; }, display, settings,
+        menu() { menu = true; vis.forEach(fn => fn('LOG', true)); },
         show(v) { visible = v; vis.forEach((fn) => fn('MAIN', v)); },
         focus(v) { focused = v; focus.forEach((fn) => fn('MAIN', v)); },
         stop(v) { panic.forEach((fn) => fn(v)); },
@@ -143,6 +145,29 @@ async function checks() {
     d.settings.regenTemp = 550;
     assert(d.frame().includes('Temperature below regeneration threshold'));
 
+    fixture(Object.assign({}, diesel, { '4502': temp(340) }));
+    const alerts = screen();
+    await expect(alerts, 'To average interval: 226 km');
+    async function sample(value) {
+        replies['4502'] = value;
+        const time = Date.now;
+        Date.now = () => time() + 6000;
+        try { alerts.frame(); } finally { Date.now = time; }
+        await wait(360);
+        return alerts.frame();
+    }
+    const start = 'Regeneration start (estimated)', end = 'Regeneration end (estimated)';
+    assert(!(await sample(temp(510))).includes(start));
+    assert((await sample(temp(520))).includes(start));
+    assert(!(await sample(temp(490))).includes(end));
+    assert((await sample(temp(480))).includes(end));
+    assert((await sample(null)).includes('Regeneration estimate unavailable'));
+    assert(!(await sample(temp(510))).includes(start));
+    assert(!(await sample(temp(510))).includes(start));
+    alerts.focus(false); alerts.focus(true);
+    assert(!(await sample(temp(340))).includes(end));
+    assert(!(await sample(temp(340))).includes(end));
+
     fixture(petrol);
     const p = screen();
     await expect(p, 'DME8FF_R  ·  Petrol', '6.40', '3.50', '0.312', '0.041', '351');
@@ -159,7 +184,7 @@ async function checks() {
     fixture(diesel); park = true;
     await expect(screen(), 'Reads paused');
     assert.deepStrictEqual(sent, [], 'sleep guard blocked the first request');
-    for (const stop of [(s) => { s.show(false); s.show(true); }, (s) => s.focus(false),
+    for (const stop of [(s) => { s.show(false); s.show(true); }, (s) => s.focus(false), (s) => s.menu(),
         (s) => { s.display.sheet = {}; }, (s) => s.stop(true), () => { park = true; }]) {
         fixture(diesel);
         let release;
@@ -186,9 +211,10 @@ async function previews(out) {
         fixture(table);
         const dir = path.join(out, name);
         fs.mkdirSync(dir, { recursive: true });
+        let output = name;
         const hu = headUnit(path.join(ROOT, 'dist/dpf_status_ja'), {
             dataDir: dir, fresh: true,
-            image: (component, cv) => fs.writeFileSync(path.join(out, name + '.png'), cv.png()),
+            image: (component, cv) => fs.writeFileSync(path.join(out, output + '.png'), cv.png()),
         });
         hu.ui.isVisible = (n) => n === 'MAIN'; // model the open screen on the software preview
         delete require.cache[require.resolve(path.join(hu.kitDir, '..', 'app.js'))];
@@ -198,6 +224,19 @@ async function previews(out) {
         await hu.loopFn();
         await wait(400);
         if (name !== 'reading') await hu.loopFn();
+        if (name === 'diesel') {
+            for (const [label, n] of [['start', 535], ['end', 340]]) {
+                output = label;
+                replies['4502'] = temp(n);
+                for (let i = 0; i < 2; i++) {
+                    const time = Date.now;
+                    Date.now = () => time() + 6000;
+                    try { await hu.loopFn(); } finally { Date.now = time; }
+                    await wait(400);
+                }
+                await hu.loopFn();
+            }
+        }
     }
 }
 const previewLoad = Module._load;

@@ -8,7 +8,7 @@
       "description": "エンジン制御ユニットから読み取った粒子状物質フィルターのすす堆積量や温度などを、参考値として表示します（読み取り専用）。"
     }
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "vendor": "custom",
   "loggingId": "OAJ2",
   "iconGlyph": "DPF",
@@ -28,10 +28,40 @@
     }
   },
   "screens": [
-    {"name": "MAIN", "kind": "canvas", "title": "DPF Status", "buttons": [["BTN_SETTINGS", "Settings"]]}
+    {"name": "MAIN", "kind": "canvas", "title": "DPF Status", "buttons": [["BTN_LOG", "Debug log"], ["BTN_SETTINGS", "Settings"]]},
+    {
+      "name": "LOG", "kind": "menu", "parent": "MAIN", "title": "Debug log (parked only)",
+      "items": [
+        ["button", "BTN_URL", "Edit destination URL"],
+        ["text3", "DESTINATION", "Destination not set"],
+        ["button", "BTN_SEND", "Save and send log"],
+        ["text3", "RESULT", "Check the destination before sending"]
+      ]
+    },
+    {
+      "name": "EDITOR", "kind": "menu", "parent": "LOG", "title": "HTTPS destination (no credentials)",
+      "items": [
+        ["text3", "DRAFT", "https://"],
+        ["button", "SAVE_URL", "Save URL"],
+        ["button", "DELETE_CHAR", "Backspace"],
+        ["button", "CLEAR_URL", "Clear URL"],
+        ["button", "NEXT_GROUP", "Next characters"],
+        ["button", "CHAR_0", "0"],
+        ["button", "CHAR_1", "1"],
+        ["button", "CHAR_2", "2"],
+        ["button", "CHAR_3", "3"],
+        ["button", "CHAR_4", "4"],
+        ["button", "CHAR_5", "5"],
+        ["button", "CHAR_6", "6"],
+        ["button", "CHAR_7", "7"],
+        ["button", "CHAR_8", "8"],
+        ["button", "CHAR_9", "9"]
+      ]
+    }
   ],
   "settings": [
     {"key": "refreshS", "label": "Refresh interval", "type": "number", "unit": "s", "default": 5, "steps": [2, 5, 10, 30, 60]},
-    {"key": "regenTemp", "label": "Regeneration threshold", "type": "number", "unit": "°C", "default": 500, "steps": [400, 450, 500, 550, 600]}
+    {"key": "regenTemp", "label": "Regeneration threshold", "type": "number", "unit": "°C", "default": 500, "steps": [400, 450, 500, 550, 600]},
+    {"key": "uploadUrl", "label": "Destination URL", "type": "string", "hidden": true, "default": ""}
   ]
 }

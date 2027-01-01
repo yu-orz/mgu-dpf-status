@@ -18,9 +18,9 @@ Oil ash mass	オイル灰の堆積量
 Temperature before DPF	DPF 入口温度
 DPF differential pressure	DPF 前後の差圧
 Successful regenerations	再生完了回数
-Distance since last regeneration	前回の再生からの走行距離
-Engine time since last regeneration	前回の再生からの稼働時間
-Fuel since last regeneration	前回の再生からの燃料消費量
+Distance since last regeneration	前回再生からの距離
+Engine time since last regeneration	前回再生からの稼働時間
+Fuel since last regeneration	前回再生からの燃料消費
 Average distance between regenerations	再生間の平均走行距離
 Adapted OPF load	OPF の堆積量（学習値）
 Adapted OPF ash	OPF の灰の量（学習値）
@@ -28,10 +28,10 @@ OPF temperature	OPF 温度
 Bank 2 soot mass	バンク 2 のすすの堆積量
 Petrol particulate filter (OPF)	ガソリン車用の粒子状物質フィルター（OPF）
 Regeneration estimate unavailable	温度を取得できないため再生の推定はできません
-Regeneration may be in progress	再生中の可能性があります
-Temperature below regeneration threshold	入口温度は再生の目安を下回っています
+Regeneration may be in progress	再生中の可能性（推定）
+Temperature below regeneration threshold	通常表示（再生目安未満）
 Estimated from pre-filter temperature (threshold: %s °C)	入口温度から推定（しきい値：%s °C）
-Values are for reference. Some identifiers are still being verified on vehicles.	表示値は参考値です。一部の診断データ識別子は実車で確認中です。
+Values are for reference. Some identifiers are still being verified on vehicles.	表示は参考値です。強制再生の要求はできません。
 Refresh interval	更新間隔
 Regeneration threshold	再生推定のしきい値
 g	g
@@ -39,7 +39,7 @@ g	g
 hPa	hPa
 km	km
 h	時間
-l	l
+l	L
 cycles	回
 2 s	2 秒
 5 s	5 秒
@@ -133,3 +133,27 @@ Nothing runs in the background now, and your saved settings are untouched until 
 # Shared locale regression check
 This trip	今回の走行
 change|changes	件の変更
+Regeneration start (estimated)	再生開始（温度から推定）
+Regeneration end (estimated)	再生終了（推定・完了未確認）
+To average interval: %s km	平均間隔まで約 %s km
+Warm engine, sufficient fuel and steady driving	再生しやすい条件：暖機後・十分な燃料・安定した走行
+Incomplete readings	一部欠測
+Debug log	ログ
+Debug log (parked only)	デバッグログ（停車中に操作）
+Edit destination URL	送信先 URL を編集
+Destination URL	送信先 URL
+Destination not set	送信先未設定
+Save and send log	ログを保存・送信
+Check the destination before sending	送信前に送信先を確認してください
+HTTPS destination (no credentials)	HTTPS 送信先（認証情報は入力不可）
+Save URL	URL を保存
+Backspace	末尾を削除
+Clear URL	クリア
+Next characters	文字切替
+Invalid HTTPS URL	送信先が無効です（HTTPS のみ）
+No samples	今回の読み取り記録がありません
+Save failed	ログの保存に失敗しました
+Saved to data/dpf-debug.json. Set a destination to send.	data/dpf-debug.json に保存済み。送信先 URL を設定してください
+Sending…	送信中…
+Sent	送信完了
+Send failed. Log saved.	送信失敗。保存済みのログは再送できます
